@@ -11,6 +11,19 @@ var heroOn = true;
   }).observe(hero);
 })();
 
+/* 0. Logo fallback: show the name as text if logo.png fails to load */
+(function () {
+  var img = document.querySelector('.logo img');
+  if (!img) return;
+  function fail() {
+    img.style.display = 'none';
+    img.nextElementSibling.hidden = false;
+    img.parentNode.classList.add('nologo');
+  }
+  if (img.complete && img.naturalWidth === 0) fail();
+  else img.addEventListener('error', fail);
+})();
+
 /* 1. Pixel grid: squares glow near cursor and twinkle on their own */
 (function () {
   var c = document.getElementById('grid'), ctx = c.getContext('2d');
@@ -127,9 +140,16 @@ var heroOn = true;
 /* 4. Headline word reveal, scroll progress, scroll reveal */
 (function () {
   var h1 = document.querySelector('h1');
-  h1.innerHTML = h1.textContent.split(' ').map(function (w, i) {
-    return '<span class="w" style="animation-delay:' + (0.15 + i * 0.09) + 's">' + w + '</span>';
-  }).join(' ');
+  var words = h1.textContent.split(' ');
+  h1.textContent = '';
+  words.forEach(function (w, i) {
+    var s = document.createElement('span');
+    s.className = 'w';
+    s.style.animationDelay = (0.15 + i * 0.09) + 's';
+    s.textContent = w;
+    if (i) h1.appendChild(document.createTextNode(' '));
+    h1.appendChild(s);
+  });
 
   var bar = document.getElementById('bar');
   function prog() {
